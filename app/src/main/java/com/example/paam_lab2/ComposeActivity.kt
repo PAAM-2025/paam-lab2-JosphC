@@ -32,13 +32,17 @@ class ComposeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        setContent { ComposeScreen() }
+        val startText = intent.getStringExtra(Intent.EXTRA_TEXT) ?: ""
+        val taskIndex = intent.getIntExtra("task_index", -1)
+
+        setContent {
+            ComposeScreen(startText = startText, taskIndex = taskIndex)
+        }
     }
 
     @Composable
-    private fun ComposeScreen() {
-        var text by remember { mutableStateOf(intent.getStringExtra(Intent.EXTRA_TEXT).toString())}
-
+    private fun ComposeScreen(startText: String, taskIndex: Int) {
+        var text by remember { mutableStateOf(startText) }
 
         Surface(color = Color.White) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -49,43 +53,37 @@ class ComposeActivity : ComponentActivity() {
                         .padding(16.dp),
                     value = text,
                     onValueChange = { text = it },
-                    label = { Text(text) }
+                    label = { Text("Enter your task") }
                 )
+
                 FloatingActionButton(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(16.dp),
-                    onClick = { onEditClick(text) },
+                    onClick = { onSaveClick(text, taskIndex) },
                 ) {
-                    Icon(
-                        Icons.Filled.Check,
-                        "des"
-                    )
+                    Icon(Icons.Filled.Check, contentDescription = "Save")
                 }
             }
         }
     }
 
-    private fun onEditClick(text: String) {
-        // Prepare the intent to be returned as result.
+    private fun onSaveClick(text: String, taskIndex: Int) {
         val returnIntent = Intent().apply {
             putExtra(EXTRA_TEXT, text)
+            putExtra("task_index", taskIndex)
         }
-
-        // Mark the result as success and attach text data.
         setResult(RESULT_OK, returnIntent)
-        // Finish the activity, we do not need it anymore after we got the text input.
         finish()
     }
 
     @Preview(showBackground = true)
     @Composable
     private fun DefaultPreview() {
-        ComposeScreen()
+        ComposeScreen("", -1)
     }
 
     companion object {
         const val EXTRA_TEXT = "extra_text"
     }
-
 }

@@ -100,8 +100,10 @@ class MainActivity : AppCompatActivity() {
     and starts a new activity which supports sharing/sending text.
      */
     private fun shareChiuit(text: String) {
-        val sendIntent = Intent().apply {
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
             // TODO 1: Configure to support text sending/sharing and then attach the text as intent's extra.
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
         }
 
         val intentChooser = Intent.createChooser(sendIntent, "")
@@ -113,18 +115,23 @@ class MainActivity : AppCompatActivity() {
      */
     private fun composeChiuit(text: String) {
         // TODO 2: Create an explicit intent which points to ComposeActivity.
-
+        val intent = Intent(this, ComposeActivity::class.java).apply {
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
         // TODO 3: Start a new activity with the previously defined intent.
         // We start a new activity that we expect to return the acquired text as the result.
-
-
+        resultLauncher.launch(intent)
     }
 
     private fun extractText(data: Intent?) {
         data?.let {
             // TODO 5: Extract the text from result intent.
-            // TODO 6: Check if text is not null or empty, then set the new "chiuitText".
+            val newText = data.getStringExtra("extra_text")
 
+            // TODO 6: Check if text is not null or empty, then set the new "chiuitText".
+            if (!newText.isNullOrEmpty()) {
+                chiuitText.value = newText
+            }
         }
     }
 
